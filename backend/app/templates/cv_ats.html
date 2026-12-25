@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ cv.full_name }} - CV</title>
+  <style>
+    @page {
+      size: A4;
+      margin: {{ margin_v_mm | default(11) }}mm {{ margin_h_mm | default(14) }}mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      color: #111827;
+      font-size: {{ font_size_pt | default(9.8) }}pt;
+      line-height: {{ line_height | default(1.32) }};
+      background: #ffffff;
+    }
+    a {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #030712;
+    }
+    .header .headline {
+      font-size: 10pt;
+      font-weight: 600;
+      color: #1f2937;
+      margin-top: 2px;
+    }
+    .header .contact {
+      font-size: 8.8pt;
+      color: #374151;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+    .section {
+      margin-top: 9px;
+    }
+    .section-title {
+      font-size: 9.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #030712;
+      border-bottom: 1px solid #111827;
+      padding-bottom: 2px;
+      margin-bottom: 5px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .summary-text {
+      font-size: 9.4pt;
+      color: #1f2937;
+      white-space: pre-line;
+    }
+    .skills-list p {
+      font-size: 9.3pt;
+      margin-bottom: 2px;
+      color: #1f2937;
+    }
+    .skills-list strong {
+      color: #030712;
+    }
+    .item {
+      margin-bottom: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .item-title {
+      font-weight: 700;
+      font-size: 9.6pt;
+      color: #030712;
+    }
+    .item-subtitle {
+      font-weight: 400;
+      font-size: 9.3pt;
+      color: #1f2937;
+    }
+    .item-date {
+      font-size: 8.8pt;
+      color: #374151;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tech-line {
+      font-size: 8.8pt;
+      font-style: italic;
+      color: #374151;
+      margin-top: 1px;
+    }
+    .url-line {
+      font-size: 8.5pt;
+      margin-top: 1px;
+      word-break: break-all;
+    }
+    .desc-line {
+      font-size: 9.2pt;
+      color: #1f2937;
+      margin-top: 1px;
+    }
+    ul.bullets {
+      margin-top: 2px;
+      margin-left: 15px;
+      list-style-type: disc;
+    }
+    ul.bullets li {
+      font-size: 9.2pt;
+      color: #1f2937;
+      margin-bottom: 1.5px;
+    }
+    .languages-line {
+      font-size: 9.3pt;
+      color: #1f2937;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>{{ cv.full_name }}</h1>
+    {% if cv.headline %}
+      <div class="headline">{{ cv.headline }}</div>
+    {% endif %}
+    {% if contact_items %}
+      <div class="contact">
+        {% for item in contact_items %}
+          {% if item.href %}
+            <a href="{{ item.href }}" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
+          {% else %}
+            <span>{{ item.label }}</span>
+          {% endif %}
+          {% if not loop.last %} &nbsp;|&nbsp; {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </header>
+
+  {% if cv.summary %}
+  <section class="section">
+    <h2 class="section-title">Professional Summary</h2>
+    <p class="summary-text">{{ cv.summary }}</p>
+  </section>
+  {% endif %}
+
+  {% if grouped_skills %}
+  <section class="section">
+    <h2 class="section-title">Technical Skills</h2>
+    <div class="skills-list">
+      {% for group in grouped_skills %}
+        <p><strong>{{ group.category }}:</strong> {{ group.skill_names | join(", ") }}</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if cv.projects %}
+  <section class="section">
+    <h2 class="section-title">Projects</h2>
+    {% for proj in cv.projects %}
+      <div class="item">
+        <div class="item-header">
+          <div class="item-title">
+            {{ proj.name }}{% if proj.role %} <span class="item-subtitle">— {{ proj.role }}</span>{% endif %}
+          </div>
+        </div>
+        {% if proj.tech_stack %}
+          <div class="tech-line">Tech: {{ proj.tech_stack | join(", ") }}</div>
+        {% endif %}
+        {% if proj.url %}
+          <div class="url-line">
+            <a href="{{ normalize_url(proj.url) }}" target="_blank" rel="noopener noreferrer">{{ proj.url }}</a>
+          </div>
+        {% endif %}
+        {% if proj.description %}
+          <div class="desc-line">{{ proj.description }}</div>
+        {% endif %}
+        {% if proj.tailored_bullets %}
+          <ul class="bullets">
+            {% for bullet in proj.tailored_bullets %}
+              <li>{{ bullet }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if cv.experiences %}
+  <section class="section">
+    <h2 class="section-title">Training Experience</h2>
+    {% for exp in cv.experiences %}
+      {% set clean_loc = dedupe_location(exp.company, exp.location) %}
+      <div class="item">
+        <div class="item-header">
+          <div class="item-title">
+            {{ exp.title }} <span class="item-subtitle">— {{ exp.company }}{% if clean_loc %}, {{ clean_loc }}{% endif %}</span>
+          </div>
+          <div class="item-date">
+            {{ exp.start_date }}{% if exp.start_date and (exp.end_date or exp.is_current) %} – {% endif %}{{ exp.end_date or ("Present" if exp.is_current else "") }}
+          </div>
+        </div>
+        {% if exp.tailored_bullets %}
+          <ul class="bullets">
+            {% for bullet in exp.tailored_bullets %}
+              <li>{{ bullet }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if cv.education %}
+  <section class="section">
+    <h2 class="section-title">Education</h2>
+    {% for edu in cv.education %}
+      {% set clean_field = dedupe_field(edu.degree, edu.field) %}
+      <div class="item">
+        <div class="item-header">
+          <div class="item-title">
+            {{ edu.degree }}{% if clean_field %} in {{ clean_field }}{% endif %}
+            <span class="item-subtitle">— {{ edu.institution }}{% if edu.gpa %} (GPA: {{ edu.gpa }}){% endif %}</span>
+          </div>
+          <div class="item-date">
+            {{ edu.start_date }}{% if edu.start_date and edu.end_date %} – {% endif %}{{ edu.end_date }}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if cv.certifications %}
+  <section class="section">
+    <h2 class="section-title">Certifications</h2>
+    <ul class="bullets">
+      {% for cert in cv.certifications %}
+        <li>
+          <strong>{{ cert.name }}</strong>{% if cert.issuer %} — {{ cert.issuer }}{% endif %}{% if cert.date %} ({{ cert.date }}){% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if cv.languages %}
+  <section class="section">
+    <h2 class="section-title">Languages</h2>
+    <p class="languages-line">
+      {% for lang in cv.languages %}
+        {{ lang.name }}{% if lang.proficiency %} ({{ lang.proficiency }}){% endif %}{% if not loop.last %} &nbsp;•&nbsp; {% endif %}
+      {% endfor %}
+    </p>
+  </section>
+  {% endif %}
+</body>
+</html>

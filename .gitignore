@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+backend/.env
+*.env.local
+
+# Python / Backend
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/uploads/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# OS & Editor
+.DS_Store
+Thumbs.db
